@@ -14,6 +14,50 @@
       "linux": "/usr/bin/maslyon-upscale-mcp"
     }
   },
+  "features": [
+    {
+      "picture": "enlarge",
+      "title": {
+        "tr": "Büyüt",
+        "en": "Enlarge"
+      }
+    },
+    {
+      "picture": "faces",
+      "title": {
+        "tr": "Yüzleri Netleştir",
+        "en": "Sharpen Faces"
+      }
+    },
+    {
+      "picture": "edit",
+      "title": {
+        "tr": "Yazıyla Düzelt",
+        "en": "Edit with Words"
+      }
+    },
+    {
+      "picture": "erase",
+      "title": {
+        "tr": "Sil",
+        "en": "Erase"
+      }
+    },
+    {
+      "picture": "background",
+      "title": {
+        "tr": "Arka Plan",
+        "en": "Background"
+      }
+    },
+    {
+      "picture": "id-photo",
+      "title": {
+        "tr": "Vesikalık",
+        "en": "ID Photo"
+      }
+    }
+  ],
   "builds": {
     "linux-x64": {
       "open": "maslyon-upscale",

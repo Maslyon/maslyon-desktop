@@ -63,7 +63,9 @@ const pack = (name, version, size) => {
 };
 const look = {
   icon: await picture("magaza/maslyon-upscale/icon.svg"),
-  shots: { light: await picture("magaza/maslyon-upscale/light.webp"), dark: await picture("magaza/maslyon-upscale/dark.webp") },
+  features: await Promise.all(JSON.parse(await readFile("magaza/maslyon-upscale/app.json", "utf8")).features.map(async ({ picture: name, title }) => ({
+    title, light: await picture(`magaza/maslyon-upscale/${name}-light.webp`), dark: await picture(`magaza/maslyon-upscale/${name}-dark.webp`),
+  }))),
 };
 const models = pack("maslyon-a-models", "1.0.0", 4_000_000);
 const publish = (version, more = []) => {
@@ -197,9 +199,26 @@ test("the whole way", { timeout: 110_000 }, async (t) => {
     await app.shows("Maslyon Upscale");
     await app.until('document.querySelectorAll("img").length > 2');
     await app.picture("01-kurulmamis");
+    await app.shows("Fotoğraf · 1.0.0");
+    const shown = (title) => app.until(`(() => {
+      const [slides, slide] = [document.querySelector(".slides"), document.querySelector(".slide[aria-hidden=false]")];
+      return slide.querySelector("strong").textContent === ${JSON.stringify(title)}
+        && document.querySelector(".dot[aria-current]").getAttribute("aria-label") === ${JSON.stringify(title)}
+        && Math.abs(slides.scrollLeft - slide.offsetLeft + slides.offsetLeft) < 2;
+    })()`, title);
+    await shown("Büyüt");
+    await app.click("Önceki");
+    await shown("Vesikalık");
+    await app.picture("01b-son-ozellik");
+    await sleep(4000);
+    // By itself, and from the last to the first without running back
+    await shown("Büyüt");
+    await app.click("Yazıyla Düzelt");
+    await shown("Yazıyla Düzelt");
+    await app.picture("01c-ozellik");
     server.behaviour.slow = 60_000;
     await app.click("Kur");
-    await app.until('/[1-9]/.test(document.querySelector(".name small").textContent)');
+    await app.until('document.querySelector(".name small").textContent.includes(" / ")');
     await app.picture("02-iniyor");
     await app.click("Durdur");
     await app.shows("Fotoğraf");
@@ -397,6 +416,13 @@ test("the whole way", { timeout: 110_000 }, async (t) => {
     await app.shows("Maslyon C");
     assert.equal(await app.run('document.querySelectorAll(".card").length'), 3);
     await app.picture("19-cok-uygulama");
+    // An app only the list knows about: its page has its features
+    await app.click("Maslyon B");
+    await app.until('document.querySelectorAll(".gallery .dot").length === 6');
+    await app.click("Vesikalık");
+    await app.until('document.querySelector(".slide[aria-hidden=false] strong").textContent === "Vesikalık"');
+    await app.picture("19b-ikinci-uygulama");
+    await app.click("Geri");
     await app.click("Güncellemeler");
     await app.shows("0.9.0 → 1.0.0");
     await app.picture("20-tumu");

@@ -1,5 +1,5 @@
 # Each app is a git repository of its own
-/uygulamalar/maslyon-upscale/
+/uygulamalar/*/
 
 node_modules/
 out/

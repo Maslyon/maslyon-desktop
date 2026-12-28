@@ -21,7 +21,9 @@ export type CatalogApp = {
   license: string;
   source: string;
   icon: Picture;
+  /** The first picture of the features, for 1.0.x. */
   shots?: { light: Picture; dark: Picture };
+  features?: { title: Local<string>; light: Picture; dark: Picture }[];
   /** Maslyon Desktop itself: only shown among the updates. */
   self?: boolean;
   /** The settings folder, by its name in the place the system keeps those. */
@@ -57,6 +59,7 @@ export type Job = {
   total: number;
 };
 export type ClaudeStatus = "off" | "on" | "restart" | "busy" | "error";
+export type Feature = { title: string; light: string; dark: string };
 export type AppState = {
   id: string;
   name: string;
@@ -67,7 +70,7 @@ export type AppState = {
   source: string;
   self: boolean;
   icon?: string;
-  shots?: { light: string; dark: string };
+  features: Feature[];
   installed?: string;
   update: boolean;
   /** What is left to download, in bytes. */

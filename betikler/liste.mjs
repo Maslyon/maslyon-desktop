@@ -63,7 +63,7 @@ const findPackage = async (name) => {
 const apps = [];
 for (const id of (await readdir(path.join(root, "magaza"))).sort()) {
   const folder = path.join(root, "magaza", id);
-  const { builds, notes, ...app } = JSON.parse(await readFile(path.join(folder, "app.json"), "utf8"));
+  const { builds, notes, features = [], ...app } = JSON.parse(await readFile(path.join(folder, "app.json"), "utf8"));
   if (app.self && has("--kendisiz")) continue;
   const built = {};
   for (const [system, { open, packages }] of Object.entries(builds)) {
@@ -80,11 +80,16 @@ for (const id of (await readdir(path.join(root, "magaza"))).sort()) {
   }
   const { version } = Object.values(built)[0].files.find((file) => file.package === id);
   if (!notes[version]) throw new Error(`${id} ${version} için yenilikler yazılmamış`);
-  const shots = existsSync(path.join(folder, "light.webp")) && {
-    light: await picture(path.join(folder, "light.webp")),
-    dark: await picture(path.join(folder, "dark.webp")),
-  };
-  apps.push({ ...app, version, notes: notes[version], icon: await picture(path.join(folder, "icon.svg")), ...(shots && { shots }), builds: built });
+  const shown = await Promise.all(
+    features.map(async ({ picture: name, ...feature }) => ({
+      ...feature,
+      light: await picture(path.join(folder, `${name}-light.webp`)),
+      dark: await picture(path.join(folder, `${name}-dark.webp`)),
+    })),
+  );
+  // 1.0.x yalnızca tek resim gösterir
+  const pictures = shown[0] && { shots: { light: shown[0].light, dark: shown[0].dark }, features: shown };
+  apps.push({ ...app, version, notes: notes[version], icon: await picture(path.join(folder, "icon.svg")), ...pictures, builds: built });
 }
 
 const key = createPrivateKey(await readFile(keyFile));

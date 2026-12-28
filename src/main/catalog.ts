@@ -35,6 +35,7 @@ const withFullAddresses = (catalog: Catalog, from: string): Catalog => {
     ...a,
     icon: full(a.icon),
     shots: a.shots && { light: full(a.shots.light), dark: full(a.shots.dark) },
+    features: a.features?.map((one) => ({ ...one, light: full(one.light), dark: full(one.dark) })),
     builds: Object.fromEntries(
       Object.entries(a.builds).map(([system, build]) => [system, { ...build, files: build.files.map(full) }]),
     ),

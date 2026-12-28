@@ -98,7 +98,11 @@ export class Store {
     };
     const apps = this.apps.map((app): AppState => {
       const { needed, installed, update } = this.examine(app);
-      const [light, dark] = [picture(app.shots?.light), picture(app.shots?.dark)];
+      // One whose pictures are not here yet waits for the next check
+      const features = (app.features ?? []).flatMap((one) => {
+        const [light, dark] = [picture(one.light), picture(one.dark)];
+        return light && dark ? [{ title: one.title[language], light, dark }] : [];
+      });
       const job = this.jobs.get(app.id);
       return {
         id: app.id,
@@ -110,7 +114,7 @@ export class Store {
         source: app.source,
         self: !!app.self,
         icon: picture(app.icon),
-        shots: light && dark ? { light, dark } : undefined,
+        features,
         installed,
         update,
         size: needed.reduce((sum, file) => sum + file.size, 0),
@@ -207,7 +211,7 @@ export class Store {
       this.catalog = await fetchCatalog(this.files.list, this.catalog);
       this.offline = false;
       const wanted = this.apps
-        .flatMap((app) => [app.icon, app.shots?.light, app.shots?.dark])
+        .flatMap((app) => [app.icon, ...(app.features ?? []).flatMap((one) => [one.light, one.dark])])
         .filter((picture) => !!picture)
         .filter((picture) => !this.pictures.has(pictureName(picture)));
       const results = await Promise.allSettled(wanted.map((picture) => fetchPicture(picture, this.files.pictures)));

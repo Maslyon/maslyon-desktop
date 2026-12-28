@@ -3,6 +3,7 @@ import type { Language, Problem } from "../shared/types";
 const tr = {
   apps: "Uygulamalar", claude: "Claude", updates: "Güncellemeler", settings: "Ayarlar",
   close: "Kapat", minimize: "Küçült", maximize: "Büyüt", back: "Geri", more: "Diğer",
+  previous: "Önceki", next: "Sonraki", features: "Özellikler",
   install: "Kur", open: "Aç", update: "Güncelle", updateAll: "Tümünü Güncelle", stop: "Durdur",
   installing: "Kuruluyor", removing: "Kaldırılıyor", waiting: "Sırada", offline: "Çevrimdışı",
   updateRow: "Güncelleme", check: "Denetle", current: "Her şey güncel", whatsNew: "Yenilikler",
@@ -23,6 +24,7 @@ const tr = {
 const en: typeof tr = {
   apps: "Apps", claude: "Claude", updates: "Updates", settings: "Settings",
   close: "Close", minimize: "Minimize", maximize: "Zoom", back: "Back", more: "More",
+  previous: "Previous", next: "Next", features: "Features",
   install: "Install", open: "Open", update: "Update", updateAll: "Update All", stop: "Stop",
   installing: "Installing", removing: "Removing", waiting: "Waiting", offline: "Offline",
   updateRow: "Update", check: "Check", current: "Everything is up to date", whatsNew: "What's new",

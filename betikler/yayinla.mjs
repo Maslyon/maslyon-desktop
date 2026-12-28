@@ -5,7 +5,7 @@
 // kullanıcılar henüz inemeyen bir sürümü hiç görmez.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, globSync } from "node:fs";
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -13,7 +13,7 @@ import path from "node:path";
 const root = path.join(import.meta.dirname, "..");
 process.chdir(root);
 const upload = process.argv.includes("--yukle");
-const folders = ["dist/packages", "uygulamalar/maslyon-upscale/dist/packages"];
+const folders = ["dist/packages", ...globSync("uygulamalar/*/dist/packages")];
 const site = "yayin/site";
 const run = (command, args, options = {}) => execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], ...options }).trim();
 const repoOf = (url) => new URL(url).pathname.slice(1).split("/").slice(0, 2).join("/");

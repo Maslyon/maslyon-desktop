@@ -1,7 +1,7 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Api } from "../main/preload";
-import type { AppState, Language, State } from "../shared/types";
+import type { AppState, Feature, Language, State } from "../shared/types";
 import { Alert, Button, Icon, type IconName, Menu, Ring, Row, Segmented, Switch } from "./controls";
 import { size, type Text, texts } from "./text";
 import "./studio.css";
@@ -20,13 +20,76 @@ const PAGES: Page[] = ["apps", "claude", "updates", "settings"];
 const Logo = ({ app, width }: { app: AppState; width: number }) =>
   app.icon ? <img className="icon" src={app.icon} width={width} height={width} alt="" draggable={false} /> : <span className="icon blank" style={{ width, height: width }} />;
 
-const Shot = ({ app }: { app: AppState }) =>
-  app.shots ? (
+const Shot = ({ feature }: { feature?: Feature }) =>
+  feature ? (
     <>
-      <img className="shot light" src={app.shots.light} alt="" draggable={false} />
-      <img className="shot dark" src={app.shots.dark} alt="" draggable={false} />
+      <img className="shot light" src={feature.light} alt="" draggable={false} />
+      <img className="shot dark" src={feature.dark} alt="" draggable={false} />
     </>
   ) : null;
+
+const TURN = 5000;
+/** The features one after the other, by themselves or by hand. After the last comes a copy of the first, so that it never runs back. */
+const Tour = ({ app, t, onClick }: { app: AppState; t: Text; onClick?: () => void }) => {
+  const { features } = app;
+  const count = features.length;
+  const track = useRef<HTMLDivElement>(null);
+  const goal = useRef<number>(undefined);
+  const [at, setAt] = useState(0);
+  const [held, setHeld] = useState(false);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const go = (index: number, behavior: ScrollBehavior = still ? "instant" : "smooth") => {
+    goal.current = index;
+    track.current?.scrollTo({ left: index * track.current.clientWidth, behavior });
+  };
+  const back = () => {
+    if (at === 0) go(count, "instant");
+    go((at || count) - 1);
+  };
+  const settle = () => {
+    const { scrollLeft, clientWidth } = track.current!;
+    const index = Math.round(scrollLeft / clientWidth);
+    // Going back from the first starts at the copy, and has only just left
+    if (index === count && goal.current === count - 1) return;
+    if (index === count) go(0, "instant");
+    goal.current = undefined;
+    setAt(index % count);
+  };
+  useEffect(() => {
+    if (count < 2 || held || still) return;
+    const timer = setTimeout(() => document.visibilityState === "visible" && go(at + 1), TURN);
+    return () => clearTimeout(timer);
+  }, [at, held, count]);
+  // Another width moves what is shown
+  useEffect(() => {
+    const watch = new ResizeObserver(() => go(at, "instant"));
+    watch.observe(track.current!);
+    return () => watch.disconnect();
+  }, [at]);
+
+  return (
+    <section className="tour" aria-roledescription="carousel" aria-label={`${app.name}, ${t.features}`}>
+      <div className="slides" ref={track} onScrollEnd={settle} onClick={onClick}>
+        {[...features, ...(count > 1 ? [features[0]!] : [])].map((feature, index) => (
+          <div className="slide" key={index} aria-hidden={index !== at}>
+            <strong className="caption">{feature.title}</strong>
+            <div className="frame"><Shot feature={feature} /></div>
+          </div>
+        ))}
+      </div>
+      {count > 1 && (
+        <div className="steps" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={(event) => setHeld(event.target.matches(":focus-visible"))} onBlur={() => setHeld(false)}>
+          <button type="button" className="icon-button turned" aria-label={t.previous} onClick={back}><Icon name="chevron" /></button>
+          {features.map((feature, index) => (
+            <button type="button" className="dot" key={feature.title} aria-label={feature.title} aria-current={index === at || undefined} onClick={() => go(index)} />
+          ))}
+          <button type="button" className="icon-button" aria-label={t.next} onClick={() => go(at + 1)}><Icon name="chevron" /></button>
+        </div>
+      )}
+    </section>
+  );
+};
 
 const Progress = ({ app, t }: One) => {
   const job = app.job!;
@@ -77,12 +140,14 @@ const Apps = ({ state, t, onOpen }: Common & { onOpen: (id: string) => void }) =
     <div className={apps.length > 1 ? "grid" : "single"}>
       {apps.map((app) => (
         <div className="card" key={app.id}>
-          <button type="button" className="look" tabIndex={-1} aria-hidden="true" onClick={() => onOpen(app.id)}><Shot app={app} /></button>
+          {apps.length > 1 ? (
+            <button type="button" className="look" tabIndex={-1} aria-hidden="true" onClick={() => onOpen(app.id)}><Shot feature={app.features[0]} /></button>
+          ) : app.features.length > 0 ? <Tour app={app} t={t} onClick={() => onOpen(app.id)} /> : <div className="look" />}
           <div className="foot">
             <Logo app={app} width={apps.length > 1 ? 40 : 48} />
             <button type="button" className="name" onClick={() => onOpen(app.id)}>
               <strong>{app.name}</strong>
-              <small>{app.job ? detail({ app, state, t }) : app.category}</small>
+              <small>{app.job ? detail({ app, state, t }) : `${app.category} · ${app.installed ?? app.version}`}</small>
             </button>
             <Action {...{ app, state, t }} />
           </div>
@@ -109,7 +174,7 @@ const AppPage = ({ app, state, t }: One) => (
         {app.claude && (state.claude.desktop || state.claude.code) && <ClaudeRow {...{ app, state, t }} />}
       </div>
     )}
-    <div className="gallery"><Shot app={app} /></div>
+    {app.features.length > 0 && <div className="gallery"><Tour app={app} t={t} /></div>}
   </>
 );
 

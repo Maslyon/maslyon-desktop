@@ -1,7 +1,7 @@
 {
   "name": "maslyon-desktop",
   "productName": "Maslyon Desktop",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Installs, opens and updates Maslyon apps and connects them to Claude",
   "license": "AGPL-3.0",

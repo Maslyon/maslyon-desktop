@@ -16,6 +16,8 @@ export type Platform = {
   install(files: { path: string; sha256: string }[]): Promise<void>;
   remove(packages: string[]): Promise<void>;
   open(app: string): Promise<void>;
+  /** Starts Maslyon Desktop again as soon as this one has ended. */
+  reopen(args: string[]): void;
   /** The daily check, also when Maslyon Desktop is closed. */
   schedule(on: boolean): Promise<void>;
   /** Shown by the daily check. Must not keep this process waiting. */

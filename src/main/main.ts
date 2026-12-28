@@ -32,7 +32,7 @@ const store = new Store(
     if (closed && !store.busy) app.quit();
   },
   () => {
-    if (!closed) app.relaunch({ args: process.argv.slice(1).filter((arg) => !arg.startsWith("--update=")) });
+    if (!closed) platform.reopen(process.argv.slice(1).filter((arg) => !arg.startsWith("--update=")));
     app.quit();
   },
 );

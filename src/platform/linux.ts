@@ -1,4 +1,4 @@
-import { execFile, execFileSync } from "node:child_process";
+import { execFile, execFileSync, spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -55,6 +55,12 @@ export const linux = (): Platform => ({
   remove: (packages) => helper(["remove", ...packages]),
   async open(app) {
     await run("gtk-launch", [app]);
+  },
+  reopen(args) {
+    // Not with app.relaunch: what it starts may not gain rights, and without
+    // that chrome-sandbox fails and the new one ends right away
+    const wait = 'while kill -0 "$0" 2>/dev/null; do sleep 0.1; done; exec "$@"';
+    spawn("sh", ["-c", wait, String(process.pid), process.execPath, ...args], { detached: true, stdio: "ignore" }).unref();
   },
 
   async schedule(on) {

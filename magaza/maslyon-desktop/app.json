@@ -7,6 +7,7 @@
   "source": "https://github.com/Maslyon/maslyon-desktop",
   "builds": { "linux-x64": { "open": "maslyon-desktop", "packages": ["maslyon-desktop"] } },
   "notes": {
+    "1.0.2": { "tr": ["Kendini güncelledikten sonra sorunsuz yeniden açılır"], "en": ["Opens again properly after updating itself"] },
     "1.0.1": { "tr": ["İlk açılışta internet olmadan da uygulamalar görünür"], "en": ["Apps are shown on the first start without a connection too"] },
     "1.0.0": { "tr": ["İlk sürüm"], "en": ["First version"] }
   }

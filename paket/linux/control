@@ -1,0 +1,10 @@
+Package: maslyon-desktop
+Version: @VERSION@
+Architecture: amd64
+Maintainer: Maslyon <Maslyon@users.noreply.github.com>
+Depends: libgtk-3-0, libgtk-3-bin, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, python3-gi, libatspi2.0-0, libuuid1, libsecret-1-0, pkexec | policykit-1, systemd
+Section: utils
+Priority: optional
+Installed-Size: @SIZE@
+Description: Installs and updates Maslyon apps
+ Installs, opens and updates Maslyon apps and connects them to Claude.

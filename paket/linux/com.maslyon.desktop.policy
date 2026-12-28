@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Maslyon</vendor>
+  <action id="com.maslyon.desktop.packages">
+    <description>Install or remove Maslyon apps</description>
+    <description xml:lang="tr">Maslyon uygulamalarını kur ya da kaldır</description>
+    <message>Your password is needed to install or remove Maslyon apps</message>
+    <message xml:lang="tr">Maslyon uygulamalarını kurmak ya da kaldırmak için parolan gerekiyor</message>
+    <icon_name>maslyon-desktop</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/opt/maslyon-desktop/resources/helper</annotate>
+  </action>
+</policyconfig>

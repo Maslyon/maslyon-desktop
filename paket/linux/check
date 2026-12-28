@@ -1,0 +1,4 @@
+#!/bin/sh
+# The daily look for updates: the program without its window, for a moment.
+folder=$(dirname "$(readlink -f "$0")")
+ELECTRON_RUN_AS_NODE=1 exec "$folder/../maslyon-desktop" "$folder/app.asar/out/check.js"

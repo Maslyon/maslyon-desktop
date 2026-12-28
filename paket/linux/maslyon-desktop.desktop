@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Maslyon Desktop
+Exec=/opt/maslyon-desktop/maslyon-desktop
+Terminal=false
+Type=Application
+Icon=maslyon-desktop
+StartupWMClass=maslyon-desktop
+Comment=Maslyon apps and their updates
+Comment[tr]=Maslyon uygulamaları ve güncellemeleri
+Keywords=maslyon;apps;updates;claude;mcp;uygulama;güncelleme;
+Categories=Utility;

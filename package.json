@@ -1,0 +1,65 @@
+{
+  "name": "maslyon-desktop",
+  "productName": "Maslyon Desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Installs, opens and updates Maslyon apps and connects them to Claude",
+  "license": "AGPL-3.0",
+  "author": {
+    "name": "Maslyon",
+    "email": "Maslyon@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/Maslyon",
+  "desktopName": "maslyon-desktop.desktop",
+  "main": "out/main.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node betikler/derle.mjs",
+    "start": "npm run build && electron .",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "build": {
+    "appId": "com.maslyon.Desktop",
+    "productName": "Maslyon Desktop",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "out/**/*",
+      "package.json",
+      "!node_modules"
+    ],
+    "electronLanguages": [
+      "en-US",
+      "tr"
+    ],
+    "npmRebuild": false,
+    "publish": null,
+    "linux": {
+      "executableName": "maslyon-desktop",
+      "extraResources": [
+        {
+          "from": "paket/linux/helper",
+          "to": "helper"
+        },
+        {
+          "from": "paket/linux/check",
+          "to": "check"
+        }
+      ]
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

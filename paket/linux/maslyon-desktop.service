@@ -1,0 +1,7 @@
+[Unit]
+Description=Look for updates of Maslyon apps
+
+[Service]
+Type=oneshot
+ExecStart=/opt/maslyon-desktop/resources/check
+Nice=10

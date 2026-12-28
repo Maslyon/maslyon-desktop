@@ -1,0 +1,9 @@
+{
+  "addresses": [
+    "https://maslyon.github.io/maslyon-desktop/apps.json",
+    "https://raw.githubusercontent.com/Maslyon/maslyon-desktop/liste/apps.json"
+  ],
+  "publicKeys": [
+    "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAOQ+Qm4Eu6epZnZl+XskTqgbWh+JGxOWeBA9LnqjbRIA=\n-----END PUBLIC KEY-----\n"
+  ]
+}

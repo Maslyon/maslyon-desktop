@@ -1,0 +1,38 @@
+{
+  "id": "maslyon-upscale",
+  "name": "Maslyon Upscale",
+  "category": {
+    "tr": "Fotoğraf",
+    "en": "Photo"
+  },
+  "license": "AGPL-3.0",
+  "source": "https://github.com/Maslyon/maslyon-upscale",
+  "dataFolder": "Maslyon Upscale",
+  "mcp": {
+    "name": "maslyon-upscale",
+    "command": {
+      "linux": "/usr/bin/maslyon-upscale-mcp"
+    }
+  },
+  "builds": {
+    "linux-x64": {
+      "open": "maslyon-upscale",
+      "packages": [
+        "maslyon-upscale",
+        "maslyon-upscale-models"
+      ]
+    }
+  },
+  "notes": {
+    "1.2.1": {
+      "tr": [
+        "Claude bağlantısı kendi içinde, ayrıca bir şey kurmak gerekmiyor",
+        "Modeller ayrı indiği için güncellemeler çok daha küçük"
+      ],
+      "en": [
+        "The Claude connection is built in, nothing else to install",
+        "Models are a separate download, so updates are much smaller"
+      ]
+    }
+  }
+}

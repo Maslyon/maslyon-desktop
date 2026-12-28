@@ -1,0 +1,48 @@
+#!/usr/bin/python3 -I
+"""Shows the notification about updates and waits for the answer, a few hours at most.
+
+  notify <title> <text> <update> <later> <command>...
+
+Not notify-send: AppArmor on Ubuntu 26.10 keeps it from showing buttons.
+"""
+import os
+import sys
+
+import gi
+
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib
+
+title, text, update, later, *command = sys.argv[1:]
+NAME, PATH = "org.freedesktop.Notifications", "/org/freedesktop/Notifications"
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+loop = GLib.MainLoop()
+shown = None
+answer = None
+
+
+def on_signal(_bus, _sender, _path, _interface, signal, values):
+    global answer
+    if values[0] != shown:
+        return
+    if signal == "ActionInvoked":
+        answer = values[1]
+    if signal in ("ActionInvoked", "NotificationClosed"):
+        loop.quit()
+
+
+bus.signal_subscribe(NAME, NAME, None, PATH, None, Gio.DBusSignalFlags.NONE, on_signal)
+hints = {"desktop-entry": GLib.Variant("s", "maslyon-desktop")}
+actions = ["default", update, "later", later, "update", update]
+shown = bus.call_sync(
+    NAME, PATH, NAME, "Notify",
+    GLib.Variant("(susssasa{sv}i)", ("Maslyon Desktop", 0, "maslyon-desktop", title, text, actions, hints, -1)),
+    None, Gio.DBusCallFlags.NONE, -1, None,
+).unpack()[0]
+print("shown", shown, flush=True)
+GLib.timeout_add_seconds(6 * 3600, loop.quit)
+loop.run()
+print("answer", answer, flush=True)
+if answer in ("default", "update"):
+    # Apart from this, so that the program is not tied to the notification
+    os.execvp("systemd-run", ["systemd-run", "--user", "--quiet", "--collect", *command])

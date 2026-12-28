@@ -1,0 +1,43 @@
+#!/bin/sh
+# The only part of Maslyon Desktop that runs as root, started through pkexec:
+#   helper install <sha256> <file.deb> [<sha256> <file.deb>...]
+#   helper remove <package>...
+# It takes nothing but Maslyon packages.
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
+umask 022
+
+ours() {
+  case "$1" in *[!a-z0-9.+-]*) return 1 ;; maslyon-?*) return 0 ;; *) return 1 ;; esac
+}
+apt() { apt-get -y -q -o DPkg::Lock::Timeout=120 -o Dpkg::Use-Pty=0 "$@"; }
+
+action=${1-}
+[ $# -ge 2 ] || exit 2
+shift
+case "$action" in
+  install)
+    # Checked in a folder that only root can change, or the file could be
+    # swapped between the check and the installation
+    folder=$(mktemp -d /var/tmp/maslyon.XXXXXXXX)
+    trap 'rm -rf "$folder"' EXIT
+    count=0
+    while [ $# -ge 2 ]; do
+      count=$((count + 1))
+      copy="$folder/$count.deb"
+      cp -- "$2" "$copy"
+      echo "$1  $copy" | sha256sum --check --status || { echo "damaged: $2" >&2; exit 3; }
+      ours "$(dpkg-deb -f "$copy" Package)" || { echo "not a Maslyon package: $2" >&2; exit 4; }
+      shift 2
+    done
+    chmod 755 "$folder"
+    # Never at the cost of another program
+    apt install --no-remove "$folder"/*.deb
+    ;;
+  remove)
+    for name; do ours "$name" || { echo "not a Maslyon package: $name" >&2; exit 4; }; done
+    apt remove "$@"
+    ;;
+  *) exit 2 ;;
+esac

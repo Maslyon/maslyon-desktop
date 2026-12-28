@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 // The real program in its own small world: a server that can misbehave, a home
 // folder of its own and stand-ins for the system commands. Pictures of every
 // screen land in MASLYON_PICTURES, if that is set.
@@ -412,7 +413,11 @@ test("the whole way", { timeout: 110_000 }, async (t) => {
       again = execFileSync("sh", ["-c", `pgrep -f "^[^ ]*electron --ozone.* ${at("app")}$" || true`], { encoding: "utf8" }).trim();
     }
     assert.ok(again, `${execFileSync("ps", ["-eo", "args"], { encoding: "utf8" }).split("\n").filter((line) => line.includes(home)).join("\n")}\n${log.slice(-800)}`);
-    for (const pid of again.split("\n")) try { process.kill(Number(pid)); } catch {}
+    for (const pid of again.split("\n").map(Number)) {
+      try { process.kill(pid); } catch {}
+      // It still writes to its folder while it ends
+      for (let i = 0; i < 50 && existsSync(`/proc/${pid}`); i++) await sleep(100);
+    }
   });
   assert.doesNotMatch(log, /TypeError(?!: fetch failed)|ReferenceError|Content Security/);
 });

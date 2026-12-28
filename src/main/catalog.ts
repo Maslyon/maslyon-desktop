@@ -52,8 +52,10 @@ export type Kept = { from: string; text: string };
 
 export const openKept = async (file: string): Promise<Catalog | undefined> => {
   try {
-    const { from, text }: Kept = JSON.parse(await fs.readFile(file, "utf8"));
-    return withFullAddresses(readSigned(text), from);
+    const data = await fs.readFile(file, "utf8");
+    const { from, text }: Partial<Kept> = JSON.parse(data);
+    // The first list that comes with the package is the signed list as it is
+    return withFullAddresses(readSigned(text ?? data), from ?? LIST_ADDRESSES[0]!);
   } catch {
     return undefined;
   }

@@ -54,6 +54,14 @@ test("needs only what is missing or old", () => {
   assert.equal(names({ "maslyon-a": "1.10.0", "maslyon-a-models": "1.0.0" }).update, false);
 });
 
+test("the list that comes with the package is read as it was signed", async (t) => {
+  const file = path.join(await temporary(t), "apps.json");
+  await writeFile(file, signed(listOf()));
+  assert.equal((await core.openKept(file))?.apps[0].icon.url, "http://127.0.0.1:1/a.svg");
+  await writeFile(file, signed(listOf(), generateKeyPairSync("ed25519").privateKey));
+  assert.equal(await core.openKept(file), undefined);
+});
+
 test("moves to the second address, keeps the list, refuses an older one", async (t) => {
   const folder = await temporary(t);
   const server = await serve({ "/x/apps.json": signed(listOf("2026-02-01")) });

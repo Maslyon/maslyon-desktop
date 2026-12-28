@@ -14,7 +14,7 @@ export const signed = (catalog, key = privateKey) => {
 };
 export const temporary = async (t) => {
   const folder = await mkdtemp(path.join(os.tmpdir(), "maslyon-test-"));
-  t?.after(() => rm(folder, { recursive: true, force: true }));
+  t?.after(() => rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
   return folder;
 };
 export const bytes = (size) => randomBytes(size);

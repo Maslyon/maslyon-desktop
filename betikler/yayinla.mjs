@@ -48,6 +48,8 @@ for (const app of apps)
     const name = path.basename(new URL(file.url).pathname);
     const folder = folders.find((one) => existsSync(path.join(one, name)));
     run("gh", ["release", "create", tag, path.join(folder, name), "--repo", repo, "--title", `${isMain ? app.name : file.package} ${file.version}`, "--notes", notes, `--latest=${isMain}`]);
+    // Yeni yüklenen dosya internette birkaç saniye sonra görünür
+    for (let i = 0; i < 12 && !(await works(file, false)); i++) await new Promise((resolve) => setTimeout(resolve, 5000));
     if (!(await works(file, true))) throw new Error(`Yüklendi ama internetteki dosya farklı: ${file.url}`);
   }
 

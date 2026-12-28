@@ -21,23 +21,48 @@ const repoOf = (url) => new URL(url).pathname.slice(1).split("/").slice(0, 2).jo
 run("node", ["betikler/liste.mjs", site, ...folders]);
 const { apps } = JSON.parse(JSON.parse(await readFile(path.join(site, "apps.json"), "utf8")).list);
 
-const works = async (file, whole) => {
-  const response = await fetch(file.url, { method: whole ? "GET" : "HEAD" });
-  if (!response.ok) return false;
-  if (!whole) return Number(response.headers.get("content-length")) === file.size;
-  const sum = createHash("sha256");
-  for await (const chunk of response.body) sum.update(chunk);
-  return sum.digest("hex") === file.sha256;
+// İnternet bir an kesilirse yeniden dener; 404 bir cevaptır, hata değil
+const patiently = async (what) => {
+  for (let i = 0; ; i++)
+    try {
+      return await what();
+    } catch (error) {
+      if (i === 5) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+    }
 };
+const reachable = (file) =>
+  patiently(async () => {
+    const response = await fetch(file.url, { method: "HEAD" });
+    return response.ok && Number(response.headers.get("content-length")) === file.size;
+  });
+const sameAfterDownload = (file) =>
+  patiently(async () => {
+    const response = await fetch(file.url);
+    if (!response.ok) return false;
+    const sum = createHash("sha256");
+    for await (const chunk of response.body) sum.update(chunk);
+    return sum.digest("hex") === file.sha256;
+  });
+/** GitHub'ın kendi hesapladığı özet; sürüm yoksa undefined. */
+const published = (repo, tag, name) =>
+  patiently(async () => {
+    const releases = run("gh", ["api", "--paginate", `repos/${repo}/releases`, "--jq", ".[] | @json"]).split("\n").filter(Boolean).map((line) => JSON.parse(line));
+    const release = releases.find((one) => one.tag_name === tag);
+    return release && { digest: release.assets.find((asset) => asset.name === name)?.digest, draft: release.draft };
+  });
 
 for (const app of apps)
   for (const file of Object.values(app.builds).flatMap((build) => build.files)) {
     const repo = repoOf(app.source);
     const tag = `${file.package}-${file.version}`;
-    const response = await fetch(file.url, { method: "HEAD" });
-    if (response.ok) {
+    const name = path.basename(new URL(file.url).pathname);
+    const there = await published(repo, tag, name);
+    if (there) {
+      if (there.draft) throw new Error(`${tag} yarım kalmış: GitHub'daki taslağı silip yeniden dene.`);
       // Yayınlanan bir sürüm değişmez: değişiklik yeni bir sürüm numarası ister
-      if (!(await works(file, true))) throw new Error(`${tag} internette var ama içeriği farklı. Sürüm numarasını artır.`);
+      if (there.digest !== `sha256:${file.sha256}`) throw new Error(`${tag} internette var ama içeriği farklı. Sürüm numarasını artır.`);
+      if (!(await reachable(file))) throw new Error(`${tag} yayında ama indirilemiyor: ${file.url}`);
       console.log(`Zaten yayında: ${tag}`);
       continue;
     }
@@ -45,12 +70,11 @@ for (const app of apps)
     if (!upload) continue;
     const isMain = file.package === app.id;
     const notes = isMain ? [...app.notes.en, "", ...app.notes.tr].map((line) => line && `- ${line}`).join("\n") : `Files for ${app.name}. Installed together with it.`;
-    const name = path.basename(new URL(file.url).pathname);
     const folder = folders.find((one) => existsSync(path.join(one, name)));
     run("gh", ["release", "create", tag, path.join(folder, name), "--repo", repo, "--title", `${isMain ? app.name : file.package} ${file.version}`, "--notes", notes, `--latest=${isMain}`]);
     // Yeni yüklenen dosya internette birkaç saniye sonra görünür
-    for (let i = 0; i < 12 && !(await works(file, false)); i++) await new Promise((resolve) => setTimeout(resolve, 5000));
-    if (!(await works(file, true))) throw new Error(`Yüklendi ama internetteki dosya farklı: ${file.url}`);
+    for (let i = 0; i < 12 && !(await reachable(file)); i++) await new Promise((resolve) => setTimeout(resolve, 5000));
+    if (!(await sameAfterDownload(file))) throw new Error(`Yüklendi ama internetteki dosya farklı: ${file.url}`);
   }
 
 if (upload) {

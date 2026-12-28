@@ -187,3 +187,17 @@ require("readline").createInterface({input:process.stdin}).on("line",(l)=>{const
 test("settings leave out what does not belong", () => {
   assert.deepEqual(core.clean({ check: "yes", notify: false, language: "de", extra: 1, __proto__x: 2 }), { notify: false });
 });
+test("everything the program looks for next to itself is in the package", async () => {
+  const { build } = JSON.parse(await readFile("package.json", "utf8"));
+  const packed = build.linux.extraResources;
+  const code = await readFile("src/platform/linux.ts", "utf8");
+  const wanted = [...code.matchAll(/process\.resourcesPath, "([^"]+)"/g)].map((match) => match[1]);
+  assert.ok(wanted.includes("notify") && wanted.includes("helper"));
+  const service = await readFile("paket/linux/maslyon-desktop.service", "utf8");
+  wanted.push(service.match(/resources\/(\S+)/)[1]);
+  for (const name of wanted) {
+    const from = packed.find((one) => one.to === name)?.from;
+    assert.ok(from, `${name} is not in the package`);
+    assert.ok((await stat(from)).mode & 0o100, `${name} cannot be run`);
+  }
+});

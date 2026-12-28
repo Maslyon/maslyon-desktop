@@ -63,7 +63,12 @@ const createWindow = () => {
   current.setMenuBarVisibility(false);
   current.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   current.webContents.on("will-navigate", (event) => event.preventDefault());
-  current.once("ready-to-show", () => current.show());
+  const show = () => {
+    if (!current.isDestroyed() && !current.isVisible()) current.show();
+  };
+  current.once("ready-to-show", show);
+  // On Wayland without graphics acceleration ready-to-show never comes
+  current.webContents.once("did-finish-load", () => setTimeout(show, 500));
   const tell = () => send("window", { focused: current.isFocused(), maximized: current.isMaximized() || current.isFullScreen() });
   for (const event of ["maximize", "unmaximize", "enter-full-screen", "leave-full-screen", "focus", "blur"] as const)
     current.on(event as "focus", tell);

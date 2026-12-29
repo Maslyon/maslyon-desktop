@@ -12,6 +12,10 @@
   ],
   "builds": { "linux-x64": { "open": "maslyon-dikte", "packages": ["maslyon-dikte"] } },
   "notes": {
+    "1.0.1": {
+      "tr": ["Kaldırıp yeniden kurunca da oturum açılınca başlar"],
+      "en": ["Starts at login again after removing and reinstalling"]
+    },
     "1.0.0": {
       "tr": ["Kısayola bas, konuş, yeniden bas: yazı imlecin olduğu yere gelir"],
       "en": ["Press the shortcut, speak, press again: the text appears at your cursor"]

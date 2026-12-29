@@ -68,6 +68,14 @@
     }
   },
   "notes": {
+    "1.2.2": {
+      "tr": [
+        "Yeni logo"
+      ],
+      "en": [
+        "New logo"
+      ]
+    },
     "1.2.1": {
       "tr": [
         "Claude bağlantısı kendi içinde, ayrıca bir şey kurmak gerekmiyor",

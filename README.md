@@ -15,7 +15,7 @@ sudo apt install ./maslyon-desktop_*_amd64.deb
 - The app list is signed. Downloads are checked against it before they are installed.
 - The Claude connection is a local MCP server that belongs to each app. Only that app's entry in Claude's settings changes, after a backup.
 
-Apps: [Maslyon Upscale](https://github.com/Maslyon/maslyon-upscale), enlarges and repairs photos.
+Apps: [Maslyon Upscale](https://github.com/Maslyon/maslyon-upscale), enlarges and repairs photos. [Maslyon Dikte](https://github.com/Maslyon/maslyon-dikte), types what you say.
 
 ---
 
@@ -35,7 +35,7 @@ bildirim gelir, sen onaylamadan hiçbir şey kurulmaz.
 Upscale'in kaynağı `uygulamalar/maslyon-upscale` içine ayrıca indirilir. İlk seferde `npm ci` ve `npx install-electron`, sonra:
 
 ```bash
-betikler/paketle.sh uygulamalar/maslyon-upscale/dist/packages
+betikler/paketle.sh uygulamalar/*/dist/packages
 ```
 
 Denemeler görünmez ekranda çalışır, sisteme ve gerçek Claude ayarına dokunmaz:

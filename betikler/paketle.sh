@@ -1,13 +1,13 @@
 #!/bin/bash
-# Maslyon Desktop'ın .deb paketini yapar: betikler/paketle.sh <Upscale paketlerinin klasörü>
+# Maslyon Desktop'ın .deb paketini yapar: betikler/paketle.sh <uygulama paketlerinin klasörü>...
 # Sonuç: dist/packages/maslyon-desktop_<sürüm>_amd64.deb
 set -euo pipefail
-packages=$(realpath "$1")
+mapfile -t packages < <(realpath "$@")
 cd "$(dirname "$0")/.."
 umask 022
 version=$(node -p 'require("./package.json").version')
 rm -rf yayin/ilk dist/linux-unpacked dist/app
-node betikler/liste.mjs yayin/ilk "$packages" --kendisiz
+node betikler/liste.mjs yayin/ilk "${packages[@]}" --kendisiz
 npx tsc
 node betikler/derle.mjs
 npx electron-builder --linux dir -c.compression=store

@@ -1,0 +1,20 @@
+{
+  "id": "maslyon-dikte",
+  "name": "Maslyon Dikte",
+  "category": { "tr": "Ses", "en": "Voice" },
+  "license": "AGPL-3.0",
+  "source": "https://github.com/Maslyon/maslyon-dikte",
+  "dataFolder": "Maslyon Dikte",
+  "features": [
+    { "picture": "dictate", "title": { "tr": "Konuş, Yazsın", "en": "Speak to Type" } },
+    { "picture": "files", "title": { "tr": "Ses ve Video", "en": "Audio and Video" } },
+    { "picture": "languages", "title": { "tr": "18 Dil", "en": "18 Languages" } }
+  ],
+  "builds": { "linux-x64": { "open": "maslyon-dikte", "packages": ["maslyon-dikte"] } },
+  "notes": {
+    "1.0.0": {
+      "tr": ["Kısayola bas, konuş, yeniden bas: yazı imlecin olduğu yere gelir"],
+      "en": ["Press the shortcut, speak, press again: the text appears at your cursor"]
+    }
+  }
+}

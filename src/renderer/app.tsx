@@ -63,7 +63,13 @@ const Tour = ({ app, t, onClick }: { app: AppState; t: Text; onClick?: () => voi
   }, [at, held, count]);
   // Another width moves what is shown
   useEffect(() => {
-    const watch = new ResizeObserver(() => go(at, "instant"));
+    let width = track.current!.clientWidth;
+    const watch = new ResizeObserver(() => {
+      // It also reports once at the start, which must not undo a click
+      if (width === track.current!.clientWidth) return;
+      width = track.current!.clientWidth;
+      go(at, "instant");
+    });
     watch.observe(track.current!);
     return () => watch.disconnect();
   }, [at]);

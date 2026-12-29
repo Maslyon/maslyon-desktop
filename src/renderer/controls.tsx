@@ -73,7 +73,8 @@ export const Menu = ({ className = "", button, label, items }: {
   const checkable = items.some((item) => item.checked !== undefined);
   useEffect(() => {
     if (!open) return;
-    root.current?.querySelector<HTMLElement>("[role^=menuitem][aria-checked=true], [role^=menuitem]")?.focus();
+    const first = (which: string) => root.current?.querySelector<HTMLElement>(which);
+    (first("[role^=menuitem][aria-checked=true]") ?? first("[role^=menuitem]"))?.focus();
     const outside = (event: PointerEvent) => !root.current?.contains(event.target as Node) && setOpen(false);
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
